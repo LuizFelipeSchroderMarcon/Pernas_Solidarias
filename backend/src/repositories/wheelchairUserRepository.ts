@@ -34,7 +34,7 @@ export class WheelchairUserRepository {
 
   async create(data: {
     nm_cadeirante: string;
-    cpf: string;
+    cpf?: string | null;
     telefone: string;
     tam_camisa: string;
     data_nascimento?: string | Date;
@@ -48,7 +48,7 @@ export class WheelchairUserRepository {
        RETURNING *`,
       [
         data.nm_cadeirante,
-        data.cpf,
+        data.cpf || null,
         data.telefone,
         data.tam_camisa,
         data.data_nascimento || null,
@@ -64,7 +64,7 @@ export class WheelchairUserRepository {
     id: number,
     data: {
       nm_cadeirante: string;
-      cpf: string;
+      cpf?: string | null;
       telefone: string;
       tam_camisa: string;
       data_nascimento?: string | Date;
@@ -87,7 +87,7 @@ export class WheelchairUserRepository {
        RETURNING *`,
       [
         data.nm_cadeirante,
-        data.cpf,
+        data.cpf || null,
         data.telefone,
         data.tam_camisa,
         data.data_nascimento || null,

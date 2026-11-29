@@ -9,6 +9,7 @@ import { HistoryPage } from '../src/pages/History/HistoryPage';
 import { HistoryPairsModal } from '../src/pages/History/HistoryPairsModal';
 import { CreatePairModal } from '../src/pages/PairFormation/CreatePairModal';
 import { EditPairModal } from '../src/pages/PairFormation/EditPairModal';
+import { ParticipantModal } from '../src/pages/Participants/ParticipantModal';
 import { DashboardPage } from '../src/pages/Dashboard/DashboardPage';
 import { ThemeProvider } from '../src/context/ThemeContext';
 import { ToastProvider } from '../src/context/ToastContext';
@@ -240,5 +241,44 @@ describe('Pages and Specialized Modals (SSR Tests)', () => {
       </ToastProvider>
     );
     expect(htmlToast).toContain('Filho do Toast');
+  });
+
+  it('deve renderizar ParticipantModal com CPF opcional na criação e edição sem CPF', () => {
+    const createHtml = renderToString(
+      <ParticipantModal
+        isOpen={true}
+        onClose={() => {}}
+        type="cadeirante"
+        onSuccess={() => {}}
+      />
+    );
+
+    expect(createHtml).toContain('Cadastrar Cadeirante');
+    expect(createHtml).toContain('id="cpf"');
+    expect(createHtml).not.toMatch(/<input[^>]*id="cpf"[^>]*required/);
+
+    const editHtml = renderToString(
+      <ParticipantModal
+        isOpen={true}
+        onClose={() => {}}
+        type="condutor"
+        participant={{
+          cd_condutor: 10,
+          nm_condutor: 'Condutor Sem CPF',
+          cpf: null,
+          telefone: '47999990000',
+          tam_camisa: 'M',
+          data_nascimento: '1990-01-01',
+          sexo: 'Masculino',
+          ativo: true,
+        }}
+        onSuccess={() => {}}
+      />
+    );
+
+    expect(editHtml).toContain('Editar Condutor');
+    expect(editHtml).toContain('Salvar Alterações');
+    expect(editHtml).toContain('id="cpf"');
+    expect(editHtml).not.toMatch(/<input[^>]*id="cpf"[^>]*required/);
   });
 });

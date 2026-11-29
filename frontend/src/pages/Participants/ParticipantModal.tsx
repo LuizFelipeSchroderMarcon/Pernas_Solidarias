@@ -72,9 +72,7 @@ export const ParticipantModal: React.FC<ParticipantModalProps> = ({
     if (!nome.trim()) newErrors.nome = 'O nome completo é obrigatório.';
 
     const cleanCpf = cleanDigits(cpf);
-    if (!cleanCpf) {
-      newErrors.cpf = 'O CPF é obrigatório.';
-    } else if (cleanCpf.length !== 11) {
+    if (cleanCpf && cleanCpf.length !== 11) {
       newErrors.cpf = 'O CPF deve conter exatamente 11 dígitos.';
     }
 
@@ -94,12 +92,13 @@ export const ParticipantModal: React.FC<ParticipantModalProps> = ({
     try {
       setIsSubmitting(true);
       const rawCpf = cleanDigits(cpf);
+      const cpfPayload = rawCpf || null;
       const rawTelefone = cleanDigits(telefone);
 
       if (type === 'cadeirante') {
         const payload = {
           nm_cadeirante: nome.trim(),
-          cpf: rawCpf,
+          cpf: cpfPayload,
           telefone: rawTelefone,
           tam_camisa: tamCamisa,
           data_nascimento: dataNascimento,
@@ -119,7 +118,7 @@ export const ParticipantModal: React.FC<ParticipantModalProps> = ({
       } else {
         const payload = {
           nm_condutor: nome.trim(),
-          cpf: rawCpf,
+          cpf: cpfPayload,
           telefone: rawTelefone,
           tam_camisa: tamCamisa,
           data_nascimento: dataNascimento,
@@ -192,7 +191,6 @@ export const ParticipantModal: React.FC<ParticipantModalProps> = ({
             onChange={(e) => setCpf(formatCPF(e.target.value))}
             maxLength={14}
             error={errors.cpf}
-            required
           />
 
           <Input

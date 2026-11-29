@@ -77,6 +77,46 @@ describe('Repositories Unit Tests', () => {
       expect(await runnerRepo.hasPairs(1)).toBe(true);
       await runnerRepo.delete(1);
     });
+
+    it('deve converter cpf vazio ou null para null ao criar e atualizar condutor', async () => {
+      vi.mocked(db.query)
+        .mockResolvedValueOnce({ rows: [{ cd_condutor: 2, cpf: null }] } as any)
+        .mockResolvedValueOnce({ rows: [{ cd_condutor: 2, cpf: null }] } as any);
+
+      await runnerRepo.create({
+        nm_condutor: 'Sem CPF',
+        cpf: '',
+        telefone: '1',
+        tam_camisa: 'M',
+      });
+      await runnerRepo.update(2, {
+        nm_condutor: 'Sem CPF',
+        cpf: null,
+        telefone: '1',
+        tam_camisa: 'M',
+        ativo: true,
+      });
+
+      expect(db.query).toHaveBeenNthCalledWith(1, expect.any(String), [
+        'Sem CPF',
+        null,
+        '1',
+        'M',
+        null,
+        null,
+        true,
+      ]);
+      expect(db.query).toHaveBeenNthCalledWith(2, expect.any(String), [
+        'Sem CPF',
+        null,
+        '1',
+        'M',
+        null,
+        null,
+        true,
+        2,
+      ]);
+    });
   });
 
   describe('WheelchairUserRepository', () => {
@@ -110,6 +150,49 @@ describe('Repositories Unit Tests', () => {
       expect(await wheelchairRepo.toggleStatus(1)).toBeDefined();
       expect(await wheelchairRepo.hasPairs(1)).toBe(false);
       await wheelchairRepo.delete(1);
+    });
+
+    it('deve converter cpf vazio ou null para null ao criar e atualizar cadeirante', async () => {
+      vi.mocked(db.query)
+        .mockResolvedValueOnce({ rows: [{ cd_cadeirante: 2, cpf: null }] } as any)
+        .mockResolvedValueOnce({ rows: [{ cd_cadeirante: 2, cpf: null }] } as any);
+
+      await wheelchairRepo.create({
+        nm_cadeirante: 'Sem CPF',
+        cpf: '',
+        telefone: '1',
+        tam_camisa: 'M',
+      });
+      await wheelchairRepo.update(2, {
+        nm_cadeirante: 'Sem CPF',
+        cpf: null,
+        telefone: '1',
+        tam_camisa: 'M',
+        possui_cadeira_propria: false,
+        ativo: true,
+      });
+
+      expect(db.query).toHaveBeenNthCalledWith(1, expect.any(String), [
+        'Sem CPF',
+        null,
+        '1',
+        'M',
+        null,
+        null,
+        false,
+        true,
+      ]);
+      expect(db.query).toHaveBeenNthCalledWith(2, expect.any(String), [
+        'Sem CPF',
+        null,
+        '1',
+        'M',
+        null,
+        null,
+        false,
+        true,
+        2,
+      ]);
     });
   });
 
