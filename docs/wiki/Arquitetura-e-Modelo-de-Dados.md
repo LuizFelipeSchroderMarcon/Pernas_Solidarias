@@ -24,7 +24,8 @@ Usuário ──HTTPS──► Cloudflare Edge ══Cloudflare Tunnel══► t
                                                             └─ monitor.pernassolidarias.social.br ──► grafana (:3000) ──► prometheus (:9090) ──► backend (/metrics)
 ```
 
-- Nenhuma porta HTTP/HTTPS/DB fica exposta na AWS EC2 (apenas SSH restrito por IPv4 no Security Group).
+- **Infraestrutura ativa:** instância **AWS EC2 (`us-east-2`, Ubuntu 24.04 LTS, `t3.micro`, EBS 20 GB criptografado + 2 GB swap)** executando **6 containers** isolados via Docker Compose (`db`, `backend`, `frontend`, `tunnel`, `prometheus`, `grafana`).
+- Nenhuma porta HTTP/HTTPS/DB fica exposta na AWS EC2 (apenas SSH restrito por IPv4 `/32` no Security Group).
 - Os arquivos PlantUML completos (Níveis 1, 2 e 3) estão versionados em [`RFC/DIAGRAMAS_C4/`](https://github.com/LuizFelipeSchroderMarcon/Pernas_Solidarias/tree/main/RFC/DIAGRAMAS_C4).
 
 ---

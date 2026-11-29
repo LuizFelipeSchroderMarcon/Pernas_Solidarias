@@ -12,7 +12,7 @@ EC2 (cron 5 min) ──► deploy/atualizar.sh (pull GHCR → backup → restart
 ### Integração Contínua (`.github/workflows/ci.yml`)
 - **Backend:** compila TypeScript, testa `npm run db:init` e `npm run db:reset` em PostgreSQL 16 limpo, executa testes unitários com cobertura (`vitest --coverage`) e testes de integração End-to-End (`vitest` + `supertest` + PostgreSQL).
 - **Frontend:** valida tipagem (`tsc -b`), gera build de produção Vite e executa testes unitários com cobertura (`vitest --coverage`).
-- **SonarCloud:** analisa qualidade, manutenibilidade, segurança e cobertura de código (relatórios `lcov.info` de backend e frontend).
+- **SonarCloud:** analisa qualidade, manutenibilidade, segurança e cobertura de código (relatórios `lcov.info` de backend e frontend), disponível em [sonarcloud.io/project/overview?id=LuizFelipeSchroderMarcon_Pernas_Solidarias](https://sonarcloud.io/project/overview?id=LuizFelipeSchroderMarcon_Pernas_Solidarias).
 
 ### Entrega Contínua (`.github/workflows/cd.yml` + `deploy/atualizar.sh`)
 - Modelo *pull-based* sem credenciais AWS no GitHub e sem deploy manual via SSH/FTP.
