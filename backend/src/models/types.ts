@@ -23,7 +23,7 @@ export interface UserWithLockStatus extends User {
 export interface Cadeirante {
   cd_cadeirante: number;
   nm_cadeirante: string;
-  cpf: string;
+  cpf: string | null;
   telefone: string;
   tam_camisa: string;
   data_nascimento?: string | Date;
@@ -36,7 +36,7 @@ export interface Cadeirante {
 export interface Condutor {
   cd_condutor: number;
   nm_condutor: string;
-  cpf: string;
+  cpf: string | null;
   telefone: string;
   tam_camisa: string;
   data_nascimento?: string | Date;
@@ -68,7 +68,7 @@ export interface DuplaDetalhada {
   dt_evento: string | Date;
   cd_cadeirante: number;
   nm_cadeirante: string;
-  cpf_cadeirante: string;
+  cpf_cadeirante: string | null;
   telefone_cadeirante: string;
   tam_camisa_cadeirante: string;
   data_nascimento_cadeirante?: string | Date;
@@ -76,7 +76,7 @@ export interface DuplaDetalhada {
   possui_cadeira_propria: boolean;
   cd_condutor: number;
   nm_condutor: string;
-  cpf_condutor: string;
+  cpf_condutor: string | null;
   telefone_condutor: string;
   tam_camisa_condutor: string;
   data_nascimento_condutor?: string | Date;
@@ -87,7 +87,7 @@ export interface DuplaDetalhada {
 export interface PrioritizedParticipant {
   id: number;
   nome: string;
-  cpf: string;
+  cpf: string | null;
   telefone: string;
   tam_camisa: string;
   ativo: boolean;

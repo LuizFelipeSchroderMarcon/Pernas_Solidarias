@@ -23,9 +23,39 @@ export class WheelchairUserService {
     return wheelchairUser;
   }
 
+  private async normalizeAndValidateCpf(
+    cpf?: string | null,
+    excludeId?: number
+  ): Promise<string | null> {
+    const trimmedCpf = typeof cpf === 'string' ? cpf.trim() : '';
+    if (trimmedCpf.length === 0) {
+      return null;
+    }
+
+    const cleanCpf = trimmedCpf.replace(/\D/g, '');
+    if (cleanCpf.length !== 11) {
+      throw new AppError('CPF deve conter exatamente 11 dígitos.');
+    }
+
+    const existingCadeirante = await this.wheelchairUserRepository.findByCpf(cleanCpf);
+    if (existingCadeirante && existingCadeirante.cd_cadeirante !== excludeId) {
+      throw new AppError('Este CPF já está cadastrado para outro cadeirante.', 409);
+    }
+
+    const existingCondutor = await this.runnerRepository.findByCpf(cleanCpf);
+    if (existingCondutor) {
+      throw new AppError(
+        'Este CPF já está cadastrado para um condutor. O CPF deve ser único para todos os participantes.',
+        409
+      );
+    }
+
+    return cleanCpf;
+  }
+
   async create(data: {
     nm_cadeirante: string;
-    cpf: string;
+    cpf?: string | null;
     telefone: string;
     tam_camisa: string;
     data_nascimento?: string | Date;
@@ -35,7 +65,6 @@ export class WheelchairUserService {
   }) {
     if (
       !data.nm_cadeirante ||
-      !data.cpf ||
       !data.telefone ||
       !data.tam_camisa ||
       !data.data_nascimento ||
@@ -44,24 +73,11 @@ export class WheelchairUserService {
       throw new AppError('Todos os campos obrigatórios devem ser preenchidos.');
     }
 
-    const cleanCpf = data.cpf.replace(/\D/g, '');
-    if (cleanCpf.length !== 11) {
-      throw new AppError('CPF deve conter exatamente 11 dígitos.');
-    }
-
-    const existingCadeirante = await this.wheelchairUserRepository.findByCpf(cleanCpf);
-    if (existingCadeirante) {
-      throw new AppError('Este CPF já está cadastrado para outro cadeirante.', 409);
-    }
-
-    const existingCondutor = await this.runnerRepository.findByCpf(cleanCpf);
-    if (existingCondutor) {
-      throw new AppError('Este CPF já está cadastrado para um condutor. O CPF deve ser único para todos os participantes.', 409);
-    }
+    const normalizedCpf = await this.normalizeAndValidateCpf(data.cpf);
 
     return this.wheelchairUserRepository.create({
       ...data,
-      cpf: cleanCpf,
+      cpf: normalizedCpf,
     });
   }
 
@@ -69,7 +85,7 @@ export class WheelchairUserService {
     id: number,
     data: {
       nm_cadeirante: string;
-      cpf: string;
+      cpf?: string | null;
       telefone: string;
       tam_camisa: string;
       data_nascimento?: string | Date;
@@ -82,7 +98,6 @@ export class WheelchairUserService {
 
     if (
       !data.nm_cadeirante ||
-      !data.cpf ||
       !data.telefone ||
       !data.tam_camisa ||
       !data.data_nascimento ||
@@ -91,24 +106,11 @@ export class WheelchairUserService {
       throw new AppError('Todos os campos obrigatórios devem ser preenchidos.');
     }
 
-    const cleanCpf = data.cpf.replace(/\D/g, '');
-    if (cleanCpf.length !== 11) {
-      throw new AppError('CPF deve conter exatamente 11 dígitos.');
-    }
-
-    const existingWithCpf = await this.wheelchairUserRepository.findByCpf(cleanCpf);
-    if (existingWithCpf && existingWithCpf.cd_cadeirante !== id) {
-      throw new AppError('Este CPF já está cadastrado para outro cadeirante.', 409);
-    }
-
-    const existingCondutor = await this.runnerRepository.findByCpf(cleanCpf);
-    if (existingCondutor) {
-      throw new AppError('Este CPF já está cadastrado para um condutor. O CPF deve ser único para todos os participantes.', 409);
-    }
+    const normalizedCpf = await this.normalizeAndValidateCpf(data.cpf, id);
 
     return this.wheelchairUserRepository.update(id, {
       ...data,
-      cpf: cleanCpf,
+      cpf: normalizedCpf,
     });
   }
 

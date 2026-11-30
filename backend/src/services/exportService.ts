@@ -309,7 +309,7 @@ export class ExportService {
     return str;
   }
 
-  private formatCpf(cpf?: string): string {
+  private formatCpf(cpf?: string | null): string {
     if (!cpf) return '';
     const clean = cpf.replace(/\D/g, '');
     if (clean.length !== 11) return cpf;

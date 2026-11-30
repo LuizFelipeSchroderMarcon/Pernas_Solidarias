@@ -49,13 +49,13 @@ describe('ExportService Unit Tests', () => {
       cd_evento: 1,
       cd_cadeirante: 3,
       nm_cadeirante: 'Ana "Super" Pereira',
-      cpf_cadeirante: '11122233344',
+      cpf_cadeirante: null,
       sexo_cadeirante: 'feminino',
       data_nascimento_cadeirante: 'invalid-date',
       tam_camisa_cadeirante: 'P',
       cd_condutor: 4,
       nm_condutor: 'Pedro Santos',
-      cpf_condutor: '',
+      cpf_condutor: null,
       sexo_condutor: 'masculino',
       data_nascimento_condutor: new Date(NaN),
       tam_camisa_condutor: 'GG',
@@ -150,6 +150,7 @@ describe('ExportService Unit Tests', () => {
       expect(anyService.formatDate('2026-11-15')).toBe('15/11/2026');
 
       expect(anyService.formatCpf(undefined)).toBe('');
+      expect(anyService.formatCpf(null)).toBe('');
       expect(anyService.formatCpf('12345')).toBe('12345');
 
       expect(anyService.sanitizeEventName('___Evento Especial! 2026___')).toBe('evento_especial_2026');

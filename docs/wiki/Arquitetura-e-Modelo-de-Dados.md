@@ -36,7 +36,7 @@ Definido de forma idempotente em [`backend/src/database/init-database.sql`](http
 
 - **`"USER"`:** `cd_user` (PK), `email` (UNIQUE), `senha` (bcrypt), `tentativas_falhas`, `bloqueado_ate` (`TIMESTAMPTZ`), `created_at`.
 - **`EVENTO`:** `cd_evento` (PK), `nm_evento`, `dt_evento`, `created_at`.
-- **`CADEIRANTE`:** `cd_cadeirante` (PK), `nm_cadeirante`, `cpf` (`CHAR(11)` UNIQUE), `telefone`, `tam_camisa`, `data_nascimento`, `sexo`, `possui_cadeira_propria`, `ativo`, `created_at`.
-- **`CONDUTOR`:** `cd_condutor` (PK), `nm_condutor`, `cpf` (`CHAR(11)` UNIQUE), `telefone`, `tam_camisa`, `data_nascimento`, `sexo`, `ativo`, `created_at`.
+- **`CADEIRANTE`:** `cd_cadeirante` (PK), `nm_cadeirante`, `cpf` (`CHAR(11)` opcional/NULL, UNIQUE), `telefone`, `tam_camisa`, `data_nascimento`, `sexo`, `possui_cadeira_propria`, `ativo`, `created_at`.
+- **`CONDUTOR`:** `cd_condutor` (PK), `nm_condutor`, `cpf` (`CHAR(11)` opcional/NULL, UNIQUE), `telefone`, `tam_camisa`, `data_nascimento`, `sexo`, `ativo`, `created_at`.
 - **`DUPLA`:** `cd_dupla` (PK), `cd_evento` (FK `ON DELETE CASCADE`), `cd_cadeirante` (FK `ON DELETE RESTRICT`), `cd_condutor` (FK `ON DELETE RESTRICT`), com restrições `UNIQUE (cd_evento, cd_cadeirante)` e `UNIQUE (cd_evento, cd_condutor)`.
-- **Triggers de integridade:** `trg_check_cpf_cadeirante` e `trg_check_cpf_condutor` garantem unicidade de CPF entre as duas tabelas.
+- **Triggers de integridade:** `trg_check_cpf_cadeirante` e `trg_check_cpf_condutor` garantem unicidade de CPF entre as duas tabelas quando o CPF é informado.

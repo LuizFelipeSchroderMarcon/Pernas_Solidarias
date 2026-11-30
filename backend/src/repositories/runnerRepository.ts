@@ -34,7 +34,7 @@ export class RunnerRepository {
 
   async create(data: {
     nm_condutor: string;
-    cpf: string;
+    cpf?: string | null;
     telefone: string;
     tam_camisa: string;
     data_nascimento?: string | Date;
@@ -47,7 +47,7 @@ export class RunnerRepository {
        RETURNING *`,
       [
         data.nm_condutor,
-        data.cpf,
+        data.cpf || null,
         data.telefone,
         data.tam_camisa,
         data.data_nascimento || null,
@@ -62,7 +62,7 @@ export class RunnerRepository {
     id: number,
     data: {
       nm_condutor: string;
-      cpf: string;
+      cpf?: string | null;
       telefone: string;
       tam_camisa: string;
       data_nascimento?: string | Date;
@@ -83,7 +83,7 @@ export class RunnerRepository {
        RETURNING *`,
       [
         data.nm_condutor,
-        data.cpf,
+        data.cpf || null,
         data.telefone,
         data.tam_camisa,
         data.data_nascimento || null,
