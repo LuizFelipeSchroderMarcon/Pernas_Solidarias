@@ -3,7 +3,7 @@ import type { Cadeirante, Condutor, ApiSuccessResponse, ApiMessageResponse } fro
 
 export interface CadeiranteFormData {
   nm_cadeirante: string;
-  cpf: string;
+  cpf?: string | null;
   telefone: string;
   tam_camisa: string;
   data_nascimento?: string;
@@ -14,7 +14,7 @@ export interface CadeiranteFormData {
 
 export interface CondutorFormData {
   nm_condutor: string;
-  cpf: string;
+  cpf?: string | null;
   telefone: string;
   tam_camisa: string;
   data_nascimento?: string;

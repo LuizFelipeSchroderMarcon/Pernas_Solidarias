@@ -90,6 +90,46 @@ describe('Serviços de Participantes e Validações de CPF', () => {
       expect(result.cd_cadeirante).toBe(1);
     });
 
+    it('deve criar e atualizar cadeirante sem CPF (undefined, vazio e null)', async () => {
+      const findWByCpfSpy = vi.spyOn(wRepo, 'findByCpf');
+      const findRByCpfSpy = vi.spyOn((wheelchairService as any).runnerRepository, 'findByCpf');
+      const createSpy = vi.spyOn(wRepo, 'create').mockResolvedValue({ cd_cadeirante: 2, cpf: null });
+      vi.spyOn(wRepo, 'findById').mockResolvedValue({ cd_cadeirante: 2, cpf: null, ativo: true });
+      const updateSpy = vi.spyOn(wRepo, 'update').mockResolvedValue({ cd_cadeirante: 2, cpf: null });
+
+      await wheelchairService.create({
+        nm_cadeirante: 'Sem CPF 1',
+        telefone: '47999998888',
+        tam_camisa: 'M',
+        data_nascimento: '1995-01-01',
+        sexo: 'M',
+      });
+      await wheelchairService.create({
+        nm_cadeirante: 'Sem CPF 2',
+        cpf: '   ',
+        telefone: '47999998888',
+        tam_camisa: 'M',
+        data_nascimento: '1995-01-01',
+        sexo: 'M',
+      });
+      await wheelchairService.update(2, {
+        nm_cadeirante: 'Sem CPF Edit',
+        cpf: null,
+        telefone: '47999998888',
+        tam_camisa: 'M',
+        data_nascimento: '1995-01-01',
+        sexo: 'M',
+        possui_cadeira_propria: false,
+        ativo: true,
+      });
+
+      expect(findWByCpfSpy).not.toHaveBeenCalled();
+      expect(findRByCpfSpy).not.toHaveBeenCalled();
+      expect(createSpy).toHaveBeenNthCalledWith(1, expect.objectContaining({ cpf: null }));
+      expect(createSpy).toHaveBeenNthCalledWith(2, expect.objectContaining({ cpf: null }));
+      expect(updateSpy).toHaveBeenCalledWith(2, expect.objectContaining({ cpf: null }));
+    });
+
     it('deve listar todos, buscar por id, atualizar e alternar status', async () => {
       vi.spyOn(wRepo, 'findAll').mockResolvedValue([{ cd_cadeirante: 1 }]);
       vi.spyOn(wRepo, 'findById').mockResolvedValue({ cd_cadeirante: 1, ativo: true });
@@ -172,6 +212,45 @@ describe('Serviços de Participantes e Validações de CPF', () => {
 
       const list = await runnerService.listAll(true, 'Válido');
       expect(list).toHaveLength(1);
+    });
+
+    it('deve criar e atualizar condutor sem CPF (undefined, vazio e null)', async () => {
+      const findRByCpfSpy = vi.spyOn(rRepo, 'findByCpf');
+      const findWByCpfSpy = vi.spyOn((runnerService as any).wheelchairUserRepository, 'findByCpf');
+      const createSpy = vi.spyOn(rRepo, 'create').mockResolvedValue({ cd_condutor: 3, cpf: null });
+      vi.spyOn(rRepo, 'findById').mockResolvedValue({ cd_condutor: 3, cpf: null, ativo: true });
+      const updateSpy = vi.spyOn(rRepo, 'update').mockResolvedValue({ cd_condutor: 3, cpf: null });
+
+      await runnerService.create({
+        nm_condutor: 'Condutor Sem CPF 1',
+        telefone: '47999998888',
+        tam_camisa: 'G',
+        data_nascimento: '1990-05-10',
+        sexo: 'M',
+      });
+      await runnerService.create({
+        nm_condutor: 'Condutor Sem CPF 2',
+        cpf: '',
+        telefone: '47999998888',
+        tam_camisa: 'G',
+        data_nascimento: '1990-05-10',
+        sexo: 'M',
+      });
+      await runnerService.update(3, {
+        nm_condutor: 'Condutor Sem CPF Edit',
+        cpf: null,
+        telefone: '47999998888',
+        tam_camisa: 'G',
+        data_nascimento: '1990-05-10',
+        sexo: 'M',
+        ativo: true,
+      });
+
+      expect(findRByCpfSpy).not.toHaveBeenCalled();
+      expect(findWByCpfSpy).not.toHaveBeenCalled();
+      expect(createSpy).toHaveBeenNthCalledWith(1, expect.objectContaining({ cpf: null }));
+      expect(createSpy).toHaveBeenNthCalledWith(2, expect.objectContaining({ cpf: null }));
+      expect(updateSpy).toHaveBeenCalledWith(3, expect.objectContaining({ cpf: null }));
     });
 
     it('deve buscar por id, atualizar, alterar status e deletar condutor', async () => {
