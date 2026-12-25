@@ -111,3 +111,36 @@ DROP TRIGGER IF EXISTS trg_check_cpf_condutor ON CONDUTOR;
 CREATE TRIGGER trg_check_cpf_condutor
 BEFORE INSERT OR UPDATE OF cpf ON CONDUTOR
 FOR EACH ROW EXECUTE FUNCTION check_cpf_cross_table_condutor();
+
+-- Tabelas de Autocadastro via QR Code e Fila de Aprovação
+CREATE TABLE IF NOT EXISTS CONFIG_AUTOCADASTRO (
+    id INT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+    ativo BOOLEAN NOT NULL DEFAULT TRUE,
+    token VARCHAR(64) NOT NULL,
+    updated_by INT NULL REFERENCES "USER"(cd_user) ON DELETE SET NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS SOLICITACAO_CADASTRO (
+    cd_solicitacao SERIAL PRIMARY KEY,
+    tipo VARCHAR(20) NOT NULL CHECK (tipo IN ('cadeirante', 'condutor')),
+    nome VARCHAR(255) NOT NULL,
+    cpf CHAR(11) NOT NULL,
+    telefone VARCHAR(20) NOT NULL,
+    tam_camisa VARCHAR(30) NOT NULL,
+    data_nascimento DATE NOT NULL,
+    sexo VARCHAR(20) NOT NULL,
+    possui_cadeira_propria BOOLEAN NOT NULL DEFAULT FALSE,
+    status VARCHAR(20) NOT NULL DEFAULT 'PENDENTE' CHECK (status IN ('PENDENTE', 'APROVADO', 'REJEITADO')),
+    motivo_rejeicao TEXT NULL,
+    cd_participante_gerado INT NULL,
+    revisado_por INT NULL REFERENCES "USER"(cd_user) ON DELETE SET NULL,
+    revisado_em TIMESTAMPTZ NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_solicitacao_status ON public.SOLICITACAO_CADASTRO(status);
+CREATE INDEX IF NOT EXISTS idx_solicitacao_created_at ON public.SOLICITACAO_CADASTRO(created_at DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_solicitacao_cpf_pendente
+    ON public.SOLICITACAO_CADASTRO(cpf)
+    WHERE status = 'PENDENTE';

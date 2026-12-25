@@ -135,3 +135,32 @@ export interface AnalyticsRankingsResponse {
   top_wheelchair_users: RankingParticipant[];
   top_events: RankingEvent[];
 }
+
+export type SelfRegistrationType = 'cadeirante' | 'condutor';
+export type SelfRegistrationStatus = 'PENDENTE' | 'APROVADO' | 'REJEITADO';
+
+export interface SelfRegistrationConfig {
+  id: number;
+  ativo: boolean;
+  token: string;
+  updated_by: number | null;
+  updated_at: Date;
+}
+
+export interface SelfRegistrationRequest {
+  cd_solicitacao: number;
+  tipo: SelfRegistrationType;
+  nome: string;
+  cpf: string;
+  telefone: string;
+  tam_camisa: string;
+  data_nascimento: string | Date;
+  sexo: string;
+  possui_cadeira_propria: boolean;
+  status: SelfRegistrationStatus;
+  motivo_rejeicao: string | null;
+  cd_participante_gerado: number | null;
+  revisado_por: number | null;
+  revisado_em: Date | null;
+  created_at: Date;
+}

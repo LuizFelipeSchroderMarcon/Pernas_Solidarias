@@ -13,12 +13,15 @@ import { EventsPage } from '../pages/Events/EventsPage';
 import { PairFormationPage } from '../pages/PairFormation/PairFormationPage';
 import { HistoryPage } from '../pages/History/HistoryPage';
 import { GraphicsPage } from '../pages/Graphics/GraphicsPage';
+import { PublicRegistrationPage } from '../pages/PublicRegistration/PublicRegistrationPage';
+import { SelfRegistrationPage } from '../pages/SelfRegistration/SelfRegistrationPage';
 
 export const router = createBrowserRouter(
   createRoutesFromElements(
     <>
       {/* Public Routes */}
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/cadastro/:token" element={<PublicRegistrationPage />} />
 
       {/* Protected Routes inside MainLayout */}
       <Route
@@ -31,6 +34,7 @@ export const router = createBrowserRouter(
       >
         <Route index element={<DashboardPage />} />
         <Route path="participantes" element={<ParticipantsPage />} />
+        <Route path="autocadastro" element={<SelfRegistrationPage />} />
         <Route path="eventos" element={<EventsPage />} />
         <Route path="duplas" element={<PairFormationPage />} />
         <Route path="graficos" element={<GraphicsPage />} />

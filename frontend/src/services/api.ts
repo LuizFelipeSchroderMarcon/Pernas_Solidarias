@@ -9,6 +9,14 @@ export const api = axios.create({
   },
 });
 
+// Public client without JWT interceptor or 401 logout redirect
+export const publicApi = axios.create({
+  baseURL,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
 // Request interceptor: attaches JWT token if present in localStorage
 api.interceptors.request.use(
   (config) => {

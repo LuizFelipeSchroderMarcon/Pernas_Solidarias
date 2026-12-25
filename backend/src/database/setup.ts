@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import crypto from 'crypto';
 import bcrypt from 'bcrypt';
 import { pool } from './connection';
 
@@ -27,6 +28,19 @@ export async function initDatabase() {
       console.log(`\n Usuário coordenador padrão criado com sucesso:`);
       console.log(`   E-mail: ${defaultEmail}`);
       console.log(`   Senha:  ${defaultPass.replace(/./g, '*')}\n`);
+    }
+
+    // Seed initial self-registration config if table is empty
+    const configCheck = await pool.query('SELECT COUNT(*) FROM CONFIG_AUTOCADASTRO');
+    const totalConfigs = Number.parseInt(configCheck.rows[0].count, 10);
+
+    if (totalConfigs === 0) {
+      const initialToken = crypto.randomBytes(16).toString('hex');
+      await pool.query(
+        'INSERT INTO CONFIG_AUTOCADASTRO (id, ativo, token) VALUES (1, TRUE, $1) ON CONFLICT (id) DO NOTHING',
+        [initialToken]
+      );
+      console.log('Configuração inicial de autocadastro via QR Code criada.');
     }
   } catch (error) {
     console.error('Erro ao inicializar o banco de dados:', error);

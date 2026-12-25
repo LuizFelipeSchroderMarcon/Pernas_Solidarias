@@ -8,6 +8,8 @@ import { wheelchairUserRoutes } from '../../src/routes/wheelchairUserRoutes';
 import { pairRoutes } from '../../src/routes/pairRoutes';
 import { exportRoutes } from '../../src/routes/exportRoutes';
 import analyticsRoutes from '../../src/routes/analyticsRoutes';
+import { publicSelfRegistrationRoutes } from '../../src/routes/publicSelfRegistrationRoutes';
+import { selfRegistrationRoutes } from '../../src/routes/selfRegistrationRoutes';
 
 describe('Routes Definition & App Setup', () => {
   it('deve inicializar o app Express com middlewares configurados', () => {
@@ -32,6 +34,8 @@ describe('Routes Definition & App Setup', () => {
     expect(pairRoutes).toBeDefined();
     expect(exportRoutes).toBeDefined();
     expect(analyticsRoutes).toBeDefined();
+    expect(publicSelfRegistrationRoutes).toBeDefined();
+    expect(selfRegistrationRoutes).toBeDefined();
   });
 
   it('deve possuir rotas registradas em cada roteador', () => {
@@ -42,5 +46,7 @@ describe('Routes Definition & App Setup', () => {
     expect(pairRoutes.stack.length).toBeGreaterThan(0);
     expect(exportRoutes.stack.length).toBeGreaterThan(0);
     expect(analyticsRoutes.stack.length).toBeGreaterThan(0);
+    expect(publicSelfRegistrationRoutes.stack.length).toBeGreaterThan(0);
+    expect(selfRegistrationRoutes.stack.length).toBeGreaterThan(0);
   });
 });

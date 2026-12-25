@@ -1,11 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { api } from '../src/services/api';
+import { api, publicApi } from '../src/services/api';
 import { authService } from '../src/services/authService';
 import { eventService } from '../src/services/eventService';
 import { pairService } from '../src/services/pairService';
 import { participantService } from '../src/services/participantService';
 import { analyticsService } from '../src/services/analyticsService';
 import { exportService } from '../src/services/exportService';
+import { selfRegistrationService } from '../src/services/selfRegistrationService';
 import { mensagemDeErro } from '../src/services/apiError';
 
 vi.mock('../src/services/api', () => ({
@@ -15,6 +16,10 @@ vi.mock('../src/services/api', () => ({
     put: vi.fn(),
     patch: vi.fn(),
     delete: vi.fn(),
+  },
+  publicApi: {
+    get: vi.fn(),
+    post: vi.fn(),
   },
 }));
 
@@ -182,6 +187,69 @@ describe('Frontend Services Unit Tests', () => {
         headers: {},
       });
       await exportService.exportEventReport(2, true, 'xlsx');
+    });
+  });
+
+  describe('selfRegistrationService', () => {
+    it('deve chamar endpoints públicos com publicApi', async () => {
+      vi.mocked(publicApi.get).mockResolvedValueOnce({
+        data: { data: { valid: true, active: true, reason: null } },
+      });
+      const status = await selfRegistrationService.getPublicStatus('abc');
+      expect(status.active).toBe(true);
+      expect(publicApi.get).toHaveBeenCalledWith('/public/self-registration/abc/status');
+
+      vi.mocked(publicApi.post).mockResolvedValueOnce({
+        data: { message: 'Enviado', data: { cd_solicitacao: 1, status: 'PENDENTE' } },
+      });
+      const submitted = await selfRegistrationService.submitPublicRegistration('abc', {
+        tipo: 'condutor',
+        nome: 'Maria',
+        cpf: '52998224725',
+        telefone: '47999998888',
+        tam_camisa: 'M',
+        data_nascimento: '1995-01-01',
+        sexo: 'Feminino',
+        possui_cadeira_propria: false,
+        lgpd_aceito: true,
+      });
+      expect(submitted.message).toBe('Enviado');
+    });
+
+    it('deve chamar endpoints administrativos com api', async () => {
+      vi.mocked(api.get).mockResolvedValueOnce({
+        data: { data: { id: 1, ativo: true, token: 'tok' } },
+      });
+      expect((await selfRegistrationService.getConfig()).token).toBe('tok');
+
+      vi.mocked(api.patch).mockResolvedValueOnce({
+        data: { data: { id: 1, ativo: false, token: 'tok' } },
+      });
+      expect((await selfRegistrationService.updateConfigActive(false)).ativo).toBe(false);
+
+      vi.mocked(api.post).mockResolvedValueOnce({
+        data: { data: { id: 1, ativo: true, token: 'newtok' } },
+      });
+      expect((await selfRegistrationService.regenerateToken()).token).toBe('newtok');
+
+      vi.mocked(api.get).mockResolvedValueOnce({ data: { data: { count: 3 } } });
+      expect(await selfRegistrationService.getPendingCount()).toBe(3);
+
+      vi.mocked(api.get).mockResolvedValueOnce({ data: { data: [{ cd_solicitacao: 1 }] } });
+      expect(await selfRegistrationService.listRequests({ status: 'PENDENTE' })).toHaveLength(1);
+
+      vi.mocked(api.post).mockResolvedValueOnce({
+        data: { data: { solicitacao: { cd_solicitacao: 1, status: 'APROVADO' }, participanteId: 9 } },
+      });
+      expect((await selfRegistrationService.approveRequest(1)).participanteId).toBe(9);
+
+      vi.mocked(api.post).mockResolvedValueOnce({
+        data: { data: { cd_solicitacao: 1, status: 'REJEITADO' } },
+      });
+      expect((await selfRegistrationService.rejectRequest(1, 'Incompleto')).status).toBe('REJEITADO');
+
+      vi.mocked(api.delete).mockResolvedValueOnce({ data: { message: 'Ok' } });
+      await expect(selfRegistrationService.deleteRequest(1)).resolves.not.toThrow();
     });
   });
 

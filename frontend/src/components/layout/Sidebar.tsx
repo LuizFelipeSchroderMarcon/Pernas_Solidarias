@@ -3,6 +3,7 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   Users,
+  QrCode,
   Calendar,
   Layers,
   BarChart3,
@@ -44,6 +45,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
     { label: 'Formação de Duplas', path: '/duplas', icon: Layers },
     { label: 'Gráficos', path: '/graficos', icon: BarChart3 },
     { label: 'Histórico', path: '/historico', icon: History },
+    { label: 'Autocadastro', path: '/autocadastro', icon: QrCode },
   ];
 
   return (

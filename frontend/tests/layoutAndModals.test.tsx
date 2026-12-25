@@ -51,6 +51,7 @@ describe('Layout and Modals (SSR Render Tests)', () => {
     );
     expect(html).toContain('Início');
     expect(html).toContain('Participantes');
+    expect(html).toContain('Autocadastro');
     expect(html).toContain('Eventos');
     expect(html).toContain('coordenador@pernassolidarias.org.br');
   });

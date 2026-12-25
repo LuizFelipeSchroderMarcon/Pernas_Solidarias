@@ -1,5 +1,4 @@
 import { describe, it, expect, vi } from 'vitest';
-import React from 'react';
 import { renderToString } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { LoginPage } from '../src/pages/Auth/LoginPage';
@@ -11,6 +10,10 @@ import { CreatePairModal } from '../src/pages/PairFormation/CreatePairModal';
 import { EditPairModal } from '../src/pages/PairFormation/EditPairModal';
 import { ParticipantModal } from '../src/pages/Participants/ParticipantModal';
 import { DashboardPage } from '../src/pages/Dashboard/DashboardPage';
+import { PublicRegistrationPage } from '../src/pages/PublicRegistration/PublicRegistrationPage';
+import { SelfRegistrationPage } from '../src/pages/SelfRegistration/SelfRegistrationPage';
+import { QrCodePanel } from '../src/pages/SelfRegistration/QrCodePanel';
+import { ReviewRegistrationModal } from '../src/pages/SelfRegistration/ReviewRegistrationModal';
 import { ThemeProvider } from '../src/context/ThemeContext';
 import { ToastProvider } from '../src/context/ToastContext';
 
@@ -63,6 +66,21 @@ vi.mock('../src/services/pairService', () => ({
     listByEvent: vi.fn().mockResolvedValue([]),
     createPair: vi.fn(),
     updatePair: vi.fn(),
+  },
+}));
+
+vi.mock('../src/services/selfRegistrationService', () => ({
+  selfRegistrationService: {
+    getPublicStatus: vi.fn().mockResolvedValue({ valid: true, active: true, reason: null }),
+    submitPublicRegistration: vi.fn(),
+    getConfig: vi.fn().mockResolvedValue({ id: 1, ativo: true, token: 'tok123' }),
+    updateConfigActive: vi.fn(),
+    regenerateToken: vi.fn(),
+    getPendingCount: vi.fn().mockResolvedValue(0),
+    listRequests: vi.fn().mockResolvedValue([]),
+    approveRequest: vi.fn(),
+    rejectRequest: vi.fn(),
+    deleteRequest: vi.fn(),
   },
 }));
 
@@ -280,5 +298,73 @@ describe('Pages and Specialized Modals (SSR Tests)', () => {
     expect(editHtml).toContain('Salvar Alterações');
     expect(editHtml).toContain('id="cpf"');
     expect(editHtml).not.toMatch(/<input[^>]*id="cpf"[^>]*required/);
+  });
+
+  it('deve renderizar PublicRegistrationPage no estado inicial de verificação', () => {
+    const html = renderToString(
+      <MemoryRouter initialEntries={['/cadastro/token-teste']}>
+        <PublicRegistrationPage />
+      </MemoryRouter>
+    );
+
+    expect(html).toContain('Pernas Solidárias');
+    expect(html).toContain('Formulário de Cadastro de Participantes');
+    expect(html).toContain('Verificando disponibilidade do formulário...');
+  });
+
+  it('deve renderizar SelfRegistrationPage no estado inicial de carregamento', () => {
+    const html = renderToString(
+      <MemoryRouter>
+        <SelfRegistrationPage />
+      </MemoryRouter>
+    );
+
+    expect(html).toContain('Autocadastro via QR Code');
+    expect(html).toContain('Carregando configurações e solicitações...');
+  });
+
+  it('deve renderizar QrCodePanel com controles de link público', () => {
+    const html = renderToString(
+      <QrCodePanel
+        config={{ id: 1, ativo: true, token: 'token-demo' }}
+        isUpdatingConfig={false}
+        onToggleActive={async () => {}}
+        onRegenerateToken={async () => {}}
+      />
+    );
+
+    expect(html).toContain('Aberto para cadastros');
+    expect(html).toContain('Link para o formulário público');
+    expect(html).toContain('/cadastro/token-demo');
+    expect(html).not.toContain('Baixar PNG');
+    expect(html).toContain('Imprimir Cartaz');
+  });
+
+  it('deve renderizar ReviewRegistrationModal com dados da solicitação', () => {
+    const html = renderToString(
+      <ReviewRegistrationModal
+        isOpen={true}
+        request={{
+          cd_solicitacao: 1,
+          tipo: 'cadeirante',
+          nome: 'Ana Teste',
+          cpf: '52998224725',
+          telefone: '47999998888',
+          tam_camisa: 'M',
+          data_nascimento: '1992-04-12',
+          sexo: 'Feminino',
+          possui_cadeira_propria: true,
+          status: 'PENDENTE',
+        }}
+        isSubmitting={false}
+        onClose={() => {}}
+        onApprove={async () => {}}
+        onReject={() => {}}
+      />
+    );
+
+    expect(html).toContain('Revisar Solicitação de Cadastro');
+    expect(html).toContain('Ana Teste');
+    expect(html).toContain('Salvar e Aprovar');
   });
 });
