@@ -136,3 +136,62 @@ export interface ApiMessageResponse {
 export interface ApiErrorResponse {
   error: string;
 }
+
+export type SelfRegistrationType = 'cadeirante' | 'condutor';
+export type SelfRegistrationStatus = 'PENDENTE' | 'APROVADO' | 'REJEITADO';
+
+export interface SelfRegistrationConfig {
+  id: number;
+  ativo: boolean;
+  token: string;
+  updated_by?: number | null;
+  updated_at?: string | Date;
+}
+
+export interface SelfRegistrationRequest {
+  cd_solicitacao: number;
+  tipo: SelfRegistrationType;
+  nome: string;
+  cpf: string;
+  telefone: string;
+  tam_camisa: string;
+  data_nascimento: string;
+  sexo: string;
+  possui_cadeira_propria: boolean;
+  status: SelfRegistrationStatus;
+  motivo_rejeicao?: string | null;
+  cd_participante_gerado?: number | null;
+  revisado_por?: number | null;
+  revisado_em?: string | Date | null;
+  created_at?: string | Date;
+}
+
+export interface PublicSelfRegistrationStatus {
+  valid: boolean;
+  active: boolean;
+  reason: 'INVALID_TOKEN' | 'INACTIVE' | null;
+}
+
+export interface PublicSelfRegistrationPayload {
+  tipo: SelfRegistrationType;
+  nome: string;
+  cpf: string;
+  telefone: string;
+  tam_camisa: string;
+  data_nascimento: string;
+  sexo: string;
+  possui_cadeira_propria: boolean;
+  lgpd_aceito: boolean;
+  website?: string;
+}
+
+export interface ApproveSelfRegistrationPayload {
+  tipo?: SelfRegistrationType;
+  nome?: string;
+  cpf?: string;
+  telefone?: string;
+  tam_camisa?: string;
+  data_nascimento?: string;
+  sexo?: string;
+  possui_cadeira_propria?: boolean;
+}

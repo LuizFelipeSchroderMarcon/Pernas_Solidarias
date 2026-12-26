@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Card } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
 import { Input } from '../../components/common/Input';
@@ -12,6 +12,7 @@ import { ConfirmDialog } from '../../components/feedback/ConfirmDialog';
 import { PageHeader } from '../../components/common/PageHeader';
 import { ParticipantModal } from './ParticipantModal';
 import { participantService } from '../../services/participantService';
+import { selfRegistrationService } from '../../services/selfRegistrationService';
 import type { Cadeirante, Condutor } from '../../types';
 import { formatCPF, formatPhone } from '../../utils/formatters';
 import { correspondeABusca } from '../../utils/participantFilter';
@@ -26,6 +27,7 @@ import {
   Phone,
   Armchair,
   RotateCcw,
+  QrCode,
 } from 'lucide-react';
 import { mensagemDeErro } from '../../services/apiError';
 
@@ -34,7 +36,9 @@ type CadeiraFilter = 'todos' | 'com_cadeira' | 'sem_cadeira';
 
 export const ParticipantsPage: React.FC = () => {
   const { success, error } = useToast();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const [pendingCount, setPendingCount] = useState(0);
   const activeTab: 'cadeirante' | 'condutor' =
     searchParams.get('tab') === 'condutor' ? 'condutor' : 'cadeirante';
 
@@ -84,12 +88,14 @@ export const ParticipantsPage: React.FC = () => {
   const loadData = async () => {
     try {
       setIsLoading(true);
-      const [cads, conds] = await Promise.all([
+      const [cads, conds, pending] = await Promise.all([
         participantService.getCadeirantes(),
         participantService.getCondutores(),
+        selfRegistrationService.getPendingCount().catch(() => 0),
       ]);
       setCadeirantes(cads);
       setCondutores(conds);
+      setPendingCount(pending);
     } catch {
       error('Erro ao carregar', 'Não foi possível carregar a lista de participantes.');
     } finally {
@@ -215,14 +221,29 @@ export const ParticipantsPage: React.FC = () => {
         title="Gestão de Participantes"
         description="Cadastre, edite e gerencie o status de cadeirantes e condutores."
         actions={
-          <Button
-            variant="primary"
-            size="md"
-            onClick={handleOpenCreate}
-            leftIcon={<Plus className="w-4 h-4" />}
-          >
-            {activeTab === 'cadeirante' ? 'Novo Cadeirante' : 'Novo Condutor'}
-          </Button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Button
+              variant="outline"
+              size="md"
+              onClick={() => navigate('/autocadastro')}
+              leftIcon={<QrCode className="w-4 h-4" />}
+            >
+              <span>QR Code / Autocadastro</span>
+              {pendingCount > 0 && (
+                <Badge variant="warning" size="sm" className="ml-1">
+                  {pendingCount}
+                </Badge>
+              )}
+            </Button>
+            <Button
+              variant="primary"
+              size="md"
+              onClick={handleOpenCreate}
+              leftIcon={<Plus className="w-4 h-4" />}
+            >
+              {activeTab === 'cadeirante' ? 'Novo Cadeirante' : 'Novo Condutor'}
+            </Button>
+          </div>
         }
       />
 

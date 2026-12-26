@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import {
   formatCPF,
   cleanDigits,
+  isValidCPF,
   formatPhone,
   formatDate,
   toInputDateFormat,
@@ -35,6 +36,14 @@ describe('Frontend Utils e Formatters', () => {
     it('remove caracteres não numéricos', () => {
       expect(cleanDigits('123.456.789-01')).toBe('12345678901');
       expect(cleanDigits('(47) 99999-8888')).toBe('47999998888');
+    });
+
+    it('valida dígitos verificadores do CPF em isValidCPF', () => {
+      expect(isValidCPF('529.982.247-25')).toBe(true);
+      expect(isValidCPF('52998224725')).toBe(true);
+      expect(isValidCPF('111.111.111-11')).toBe(false);
+      expect(isValidCPF('52998224724')).toBe(false);
+      expect(isValidCPF('')).toBe(false);
     });
   });
 

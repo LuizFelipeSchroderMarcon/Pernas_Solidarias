@@ -9,6 +9,7 @@ import { ExportModal } from '../../components/export/ExportModal';
 import { participantService } from '../../services/participantService';
 import { eventService } from '../../services/eventService';
 import { pairService } from '../../services/pairService';
+import { selfRegistrationService } from '../../services/selfRegistrationService';
 import type { Cadeirante, Condutor, Evento } from '../../types';
 import { formatDate, toInputDateFormat } from '../../utils/formatters';
 import { PageHeader } from '../../components/common/PageHeader';
@@ -21,6 +22,7 @@ import {
   Download,
   ArrowRight,
   Award,
+  QrCode,
 } from 'lucide-react';
 
 export const DashboardPage: React.FC = () => {
@@ -31,6 +33,7 @@ export const DashboardPage: React.FC = () => {
   const [condutores, setCondutores] = useState<Condutor[]>([]);
   const [events, setEvents] = useState<Evento[]>([]);
   const [totalPairs, setTotalPairs] = useState<number>(0);
+  const [pendingRegistrations, setPendingRegistrations] = useState<number>(0);
 
   // Export Modal state
   const [exportModalOpen, setExportModalOpen] = useState(false);
@@ -42,17 +45,19 @@ export const DashboardPage: React.FC = () => {
     const fetchDashboardData = async () => {
       try {
         setIsLoading(true);
-        const [cads, conds, evts, history] = await Promise.all([
+        const [cads, conds, evts, history, pending] = await Promise.all([
           participantService.getCadeirantes(),
           participantService.getCondutores(),
           eventService.getEvents(),
           pairService.getHistory(),
+          selfRegistrationService.getPendingCount().catch(() => 0),
         ]);
 
         setCadeirantes(cads);
         setCondutores(conds);
         setEvents(evts);
         setTotalPairs(history.length);
+        setPendingRegistrations(pending);
       } catch (err) {
         console.error('Erro ao carregar dados do dashboard:', err);
       } finally {
@@ -122,6 +127,37 @@ export const DashboardPage: React.FC = () => {
           </div>
         }
       />
+
+      {/* Pending Self-Registration Alert */}
+      {pendingRegistrations > 0 && (
+        <Card className="p-4 border-amber-400 dark:border-amber-600/70 bg-amber-50/80 dark:bg-amber-950/30">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-amber-400/20 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
+                <QrCode className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-black dark:text-white">
+                  {pendingRegistrations === 1
+                    ? '1 solicitação de autocadastro aguardando aprovação'
+                    : `${pendingRegistrations} solicitações de autocadastro aguardando aprovação`}
+                </h3>
+                <p className="text-xs text-[#525252] dark:text-slate-300">
+                  Revise os cadastros recebidos pelo QR Code para adicioná-los à lista de participantes.
+                </p>
+              </div>
+            </div>
+            <Button
+              variant="warning"
+              size="sm"
+              onClick={() => navigate('/autocadastro')}
+              rightIcon={<ArrowRight className="w-4 h-4" />}
+            >
+              Revisar Solicitações
+            </Button>
+          </div>
+        </Card>
+      )}
 
       {/* Metric Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
